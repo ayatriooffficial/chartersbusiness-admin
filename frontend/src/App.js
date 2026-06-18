@@ -21,9 +21,8 @@ import AdminJobFormPage from './pages/admin/AdminJobFormPage';
 import AdminInternshipFormPage from './pages/admin/AdminInternshipFormPage';
 import AdminApplicationsPage from './pages/admin/AdminApplicationsPage';
 import AdminBlogsPage from './pages/admin/AdminBlogsPage';
-
 // Additionals
-import ApplicationStatusPage from './pages/ApplicationStatusPage';
+
 import CounselingPage from './pages/CounselingPage';
 import ProfilePage from './pages/ProfilePage';
 import ContactPage from './pages/ContactPage';
@@ -37,34 +36,6 @@ const Navigate = ({ to, replace }) => {
     ? { pathname: to, search: location.search }
     : { pathname: to.pathname, search: to.search || location.search, state: to.state };
   return <RouterNavigate to={toObj} replace={replace} />;
-};
-
-const getDefaultRoute = (user) => {
-
-  const role = String(
-    user?.role || ''
-  ).toLowerCase();
-
-  if (
-    role === 'admin' ||
-    role === 'recruiter'
-  ) {
-    return '/admin';
-  }
-
-  // IMPORTANT:
-  // normal students/candidates
-
-  if (
-    role === 'user' ||
-    role === 'candidate' ||
-    role === 'student' ||
-    role === 'enrolled_student'
-  ) {
-    return '/apply-form';
-  }
-
-  return '/apply-form';
 };
 
 // 🔐 Protected route (logged-in users)

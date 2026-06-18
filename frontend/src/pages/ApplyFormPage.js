@@ -1,20 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
 import PageLayout from '../components/Layout/PageLayout';
 import AdmissionPortal from '../components/Dashboard/AdmissionPortal';
 
 const ApplyFormPage = () => {
-    const { user, applications, refreshApplications } = useAuth();
+    const { applications, refreshApplications } = useAuth();
     const [loadingApps, setLoadingApps] = useState(true);
-    const navigate = useNavigate();
 
     useEffect(() => {
         refreshApplications().finally(() => setLoadingApps(false));
     }, [refreshApplications]);
 
     const latestApp = applications?.[0] || null;
-    const hasSubmittedApplication = latestApp && latestApp.status !== 'draft';
 
 
 

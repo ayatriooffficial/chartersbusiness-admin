@@ -9,7 +9,6 @@ import {
   RiCloseLine,
   RiCpuLine,
   RiEyeLine,
-  RiFileList3Line,
   RiFolderOpenLine,
   RiTimeLine,
   RiUserLine

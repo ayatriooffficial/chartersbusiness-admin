@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import BrandMark from '../Common/BrandMark';
 import {
@@ -43,8 +43,7 @@ const PROFILE_PATHS = [
 ];
 
 export default function Sidebar() {
-  const { user, logout, applications } = useAuth();
-  const navigate = useNavigate();
+  const { user, applications } = useAuth();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [showLockedFeatures, setShowLockedFeatures] = useState(false);
