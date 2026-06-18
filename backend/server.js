@@ -361,3 +361,4 @@ process.on('unhandledRejection', (err) => {
 });
 
 module.exports = app;
+// Trigger restart to load new environment variables
