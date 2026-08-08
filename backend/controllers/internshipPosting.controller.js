@@ -1,9 +1,11 @@
 const InternshipPosting = require("../models/InternshipPosting.model");
+const mongoose = require("mongoose");
 const asyncHandler = require("../utils/asyncHandler");
 const ApiResponse = require("../utils/ApiResponse");
 const ApiError = require("../utils/ApiError");
 
 const getActorId = (req) =>
+    req.user?.chartersUserId ||
     req.user?.id ||
     req.user?._id?.toString() ||
     req.internalActor?.adminId ||
@@ -192,8 +194,11 @@ const deleteInternshipPosting = asyncHandler(async (req, res) => {
 // My postings
 const getMyInternshipPostings = asyncHandler(async (req, res) => {
     const { page = 1, limit = 10 } = req.query;
+    const actorId = getActorId(req);
 
-    const query = { createdBy: getActorId(req) };
+    const query = mongoose.Types.ObjectId.isValid(actorId)
+        ? { createdBy: actorId }
+        : { createdBy: null };
 
     const [internshipPostings, count] = await Promise.all([
         InternshipPosting.find(query)

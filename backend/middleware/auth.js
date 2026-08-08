@@ -233,6 +233,7 @@ exports.protect = async (req, res, next) => {
     // Token invalidation check — only applies to accounts that carry permissionsVersion.
     if (
       user.permissionsVersion !== undefined &&
+      decoded.permissionsVersion !== undefined &&
       decoded.permissionsVersion !== user.permissionsVersion
     ) {
       return res.status(401).json({

@@ -259,7 +259,7 @@ app.get('/', (req, res) => {
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
-  const statusCode = err.status || 500;
+  const statusCode = err.statusCode || err.status || 500;
   const upstream = err.upstream || {};
   const payload = {
     level: 'error',

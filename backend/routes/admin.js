@@ -6,26 +6,35 @@ const {
   updatePermissions,
   elevateUserToCandidate,
   deleteCandidate,
-  getJobs,
-  getMyJobs,
-  getJobById,
-  createJob,
-  updateJob,
-  deleteJob,
-  getApplicationsForJob,
-  getInternships,
-  getMyInternships,
-  getInternshipById,
-  createInternship,
-  updateInternship,
-  deleteInternship,
-  getApplicationsForInternship,
-  getApplications,
-  updateApplicationStatus,
   getBlogs,
   updateBlogStatus,
   manuallyGenerateBlog,
 } = require('../controllers/adminController');
+
+const {
+  createJobPosting,
+  getAllJobPostings,
+  getJobPostingById,
+  updateJobPosting,
+  deleteJobPosting,
+  getMyJobPostings,
+  getApplicationsForJobPosting,
+} = require('../controllers/jobPosting.controller');
+
+const {
+  createInternshipPosting,
+  getAllInternshipPostings,
+  getInternshipPostingById,
+  updateInternshipPosting,
+  deleteInternshipPosting,
+  getMyInternshipPostings,
+  getAllApplicationsForInternship,
+} = require('../controllers/internshipPosting.controller');
+
+const {
+  getAllApplications,
+  updateApplicationStatus,
+} = require('../controllers/jobApplication.controller');
 
 const {
   protect,
@@ -39,25 +48,25 @@ router.patch('/users/:id/permissions', updatePermissions);
 router.patch('/users/:id/elevate-candidate', elevateUserToCandidate);
 router.delete('/users/:id', deleteCandidate);
 
-router.get('/jobs', getJobs);
-router.get('/jobs/my-postings', getMyJobs);
-router.get('/jobs/:id', getJobById);
-router.post('/jobs', createJob);
-router.put('/jobs/:id', updateJob);
-router.patch('/jobs/:id', updateJob);
-router.delete('/jobs/:id', deleteJob);
-router.get('/jobs/:id/applications', getApplicationsForJob);
+router.get('/jobs', getAllJobPostings);
+router.get('/jobs/my-postings', getMyJobPostings);
+router.get('/jobs/:id', getJobPostingById);
+router.post('/jobs', createJobPosting);
+router.put('/jobs/:id', updateJobPosting);
+router.patch('/jobs/:id', updateJobPosting);
+router.delete('/jobs/:id', deleteJobPosting);
+router.get('/jobs/:id/applications', getApplicationsForJobPosting);
 
-router.get('/internships', getInternships);
-router.get('/internships/my-postings', getMyInternships);
-router.get('/internships/:id', getInternshipById);
-router.post('/internships', createInternship);
-router.put('/internships/:id', updateInternship);
-router.patch('/internships/:id', updateInternship);
-router.delete('/internships/:id', deleteInternship);
-router.get('/internships/:id/applications', getApplicationsForInternship);
+router.get('/internships', getAllInternshipPostings);
+router.get('/internships/my-postings', getMyInternshipPostings);
+router.get('/internships/:id', getInternshipPostingById);
+router.post('/internships', createInternshipPosting);
+router.put('/internships/:id', updateInternshipPosting);
+router.patch('/internships/:id', updateInternshipPosting);
+router.delete('/internships/:id', deleteInternshipPosting);
+router.get('/internships/:id/applications', getAllApplicationsForInternship);
 
-router.get('/applications', getApplications);
+router.get('/applications', getAllApplications);
 router.patch('/applications/:id/status', updateApplicationStatus);
 router.put('/applications/:id/status', updateApplicationStatus);
 

@@ -1,9 +1,11 @@
 const JobPosting = require('../models/JobPosting.model');
+const mongoose = require('mongoose');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiResponse = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
 
 const getActorId = (req) =>
+    req.user?.chartersUserId ||
     req.user?.id ||
     req.user?._id?.toString() ||
     req.internalActor?.adminId ||
@@ -179,8 +181,11 @@ const deleteJobPosting = asyncHandler(async (req, res) => {
 // My jobs
 const getMyJobPostings = asyncHandler(async (req, res) => {
     const { page = 1, limit = 10 } = req.query;
+    const actorId = getActorId(req);
 
-    const query = { createdBy: getActorId(req) };
+    const query = mongoose.Types.ObjectId.isValid(actorId)
+        ? { createdBy: actorId }
+        : { createdBy: null };
 
     const [jobPostings, count] = await Promise.all([
         JobPosting.find(query)
@@ -224,6 +229,36 @@ const getJobStats = asyncHandler(async (req, res) => {
     );
 });
 
+// Applications for a specific job posting
+const getApplicationsForJobPosting = asyncHandler(async (req, res) => {
+    const { page = 1, limit = 10, status } = req.query;
+    const { id } = req.params;
+
+    if (!id) {
+        throw new ApiError(400, 'Job ID is required');
+    }
+
+    const JobApplication = require('../models/JobApplication.model');
+
+    const query = { jobPosting: id };
+    if (status) query.status = status;
+
+    const [applications, count] = await Promise.all([
+        JobApplication.find(query)
+            .populate('user', 'name email')
+            .populate('jobPosting', 'title company')
+            .sort({ createdAt: -1 })
+            .limit(parseInt(limit))
+            .skip((parseInt(page) - 1) * parseInt(limit))
+            .lean(),
+        JobApplication.countDocuments(query),
+    ]);
+
+    res.status(200).json(
+        new ApiResponse(200, applications, 'Applications retrieved successfully')
+    );
+});
+
 module.exports = {
     createJobPosting,
     getAllJobPostings,
@@ -231,5 +266,6 @@ module.exports = {
     updateJobPosting,
     deleteJobPosting,
     getMyJobPostings,
-    getJobStats
+    getJobStats,
+    getApplicationsForJobPosting
 };

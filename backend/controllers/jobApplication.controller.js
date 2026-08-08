@@ -39,7 +39,7 @@ exports.applyForPosition = asyncHandler(async (req, res) => {
         resourceType: "raw",
       });
 
-      resumeUrl = uploadResult.secure_url;
+      resumeUrl = uploadResult.url;
     } catch (error) {
       console.error("Cloudinary upload error:", error);
       throw new ApiError(500, "Failed to upload resume. Please try again.");

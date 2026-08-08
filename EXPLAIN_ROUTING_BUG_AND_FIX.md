@@ -112,3 +112,9 @@ frontend/src/context/AuthContext.js: Added setLoading(false) on line 84 inside f
 backend/middleware/auth.js: Added a CandidateAccess collection lookup to fetch and merge permissions/roles for regular users.
 backend/controllers/authController.js: Refactored exchangeCode to check the users collection first and map the SSO token to the correct ID.
 backend/controllers/adminController.js: Updated local and mirrored user mapping routines to fetch candidate properties from the real User schema (like phoneNumber instead of phone).
+
+
+• Phone Number: +911234567890 (or 1234567890)
+  • Password: Admin@123
+  • Email: admin@chartersbusiness.com
+  • Role: admin

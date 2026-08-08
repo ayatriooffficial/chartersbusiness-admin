@@ -211,9 +211,19 @@ const toArray = (value) => (Array.isArray(value) ? value : []);
 
 const getCollectionFromResponse = (response, keys = []) => {
   const payload = response?.data || {};
+
   for (const key of keys) {
     if (Array.isArray(payload[key])) {
       return payload[key];
+    }
+  }
+
+  const inner = payload.data;
+  if (inner && typeof inner === 'object') {
+    for (const key of keys) {
+      if (Array.isArray(inner[key])) {
+        return inner[key];
+      }
     }
   }
 
