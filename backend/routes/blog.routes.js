@@ -36,8 +36,19 @@ router.get('/', asyncHandler(async (req, res) => {
 
 router.get('/:id', asyncHandler(async (req, res) => {
     const { id } = req.params;
+
+    // The site links blogs by title slug (e.g. /blogs/ai-agent-frameworks-...),
+    // so a non-ObjectId id is a slug, not a missing blog. Slug rule matches
+    // the frontend's slugify (src/data/staticBlogs.ts).
     if (!mongoose.isObjectIdOrHexString(id)) {
-        throw new ApiError(404, 'Blog not found');
+        const slugify = (text) =>
+            text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+        const blogs = await Blog.find(approvedBlogs()).lean();
+        const blog = blogs.find((b) => slugify(b.title) === id);
+        if (!blog) {
+            throw new ApiError(404, 'Blog not found');
+        }
+        return res.status(200).json(new ApiResponse(200, blog, 'Blog retrieved successfully'));
     }
 
     const blog = await Blog.findOne({ ...approvedBlogs(), _id: id }).lean();
