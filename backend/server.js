@@ -10,6 +10,7 @@ const adminAuthRoutes = require('./routes/adminAuth');
 const adminRoutes = require('./routes/admin');
 const permissionsRoutes = require('./routes/permissions');
 const internalPermissionsRoutes = require('./routes/internalPermissions');
+const blogRoutes = require('./routes/blog.routes');
 const jobPostingRoutes = require('./routes/jobPosting.routes')
 const internshipPostingRoutes = require('./routes/internshipPosting.routes')
 const { requestId } = require('./middleware/requestId');
@@ -224,6 +225,7 @@ app.use('/api/interview', aiInterviewRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/permissions', permissionsRoutes);
 app.use('/api/internal/permissions', internalPermissionsRoutes);
+app.use("/api/internal/admin/blogs", blogRoutes);
 app.use("/api/internal/admin/jobs", jobPostingRoutes);
 app.use("/api/internal/admin/internships", internshipPostingRoutes);
 
