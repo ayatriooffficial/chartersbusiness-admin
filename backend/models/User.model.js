@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
       default: true,
     },
 
-    // Store temporary password (plain text for showing to user)
+    // Store only the bcrypt hash of the temporary password, never plaintext.
     tempPassword: {
       type: String,
       default: null,
@@ -150,10 +150,19 @@ userSchema.pre("validate", function (next) {
   next();
 });
 
-// Hash password before saving
+// Hash credentials before saving
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
-  this.password = await bcrypt.hash(this.password, 10);
+  try {
+    if (this.isModified("password")) {
+      this.password = await bcrypt.hash(this.password, 10);
+    }
+
+    if (typeof this.tempPassword === "string" && this.tempPassword.length > 0 && !/^\$2[aby]\$\d{2}\$/.test(this.tempPassword)) {
+      this.tempPassword = await bcrypt.hash(this.tempPassword, 10);
+    }
+  } catch (err) {
+    return next(err);
+  }
   next();
 });
 

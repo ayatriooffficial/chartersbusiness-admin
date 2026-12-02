@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const Counseling = require('../models/Counseling.model.js');
 const UserModelRaw = require('../models/User.model.js');
 const User = UserModelRaw.default || UserModelRaw;
@@ -53,7 +54,7 @@ exports.submitCounseling = asyncHandler(async (req, res) => {
         password: generatedPassword,
         courseInterestedIn: program || 'Certified Management Professional (CMP)',
         isFirstLogin: true,
-        tempPassword: generatedPassword,
+        tempPassword: await bcrypt.hash(generatedPassword, 10),
       });
     }
 
