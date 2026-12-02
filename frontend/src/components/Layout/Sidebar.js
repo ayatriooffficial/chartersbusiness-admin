@@ -8,7 +8,7 @@ import {
   RiRobotLine, RiMenuFoldLine,
   RiMenuUnfoldLine, RiUser3Line, RiSettings3Line,
   RiBriefcaseLine, RiBookOpenLine, RiLock2Line,
-  RiChatVoiceLine, RiFileLine, RiFileList3Line
+  RiChatVoiceLine, RiFileLine, RiFileList3Line, RiMailLine
 } from 'react-icons/ri';
 
 const PROFILE_NAV_ITEMS = [
@@ -27,7 +27,8 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/dashboard', icon: RiDashboardLine, label: 'Admin Dashboard' },
   { to: '/admin/jobs', icon: RiBriefcaseLine, label: 'Jobs' },
   { to: '/admin/internships', icon: RiBookOpenLine, label: 'Internships' },
-  { to: '/admin/blogs', icon: RiFileList3Line, label: 'Blogs' }
+  { to: '/admin/blogs', icon: RiFileList3Line, label: 'Blogs' },
+  { to: '/admin/contact-enquiries', icon: RiMailLine, label: 'Contact Enquiries' }
 ];
 
 const PROFILE_PATHS = [

@@ -422,3 +422,15 @@ export const recruitmentAdminService = {
     'Generate blog endpoint is not available on this backend.'
   )
 };
+
+const contactEnquiriesPath = '/contact-enquiries';
+
+export const contactEnquiryService = {
+  getAll: async (params) => (await api.get(contactEnquiriesPath, { params })).data.data,
+  getById: async (id) => (await api.get(`${contactEnquiriesPath}/${id}`)).data.data,
+  updateStatus: async (id, status) => (
+    await api.put(`${contactEnquiriesPath}/${id}/status`, { status })
+  ).data.data,
+  delete: async (id) => (await api.delete(`${contactEnquiriesPath}/${id}`)).data.data,
+  getStats: async () => (await api.get(`${contactEnquiriesPath}/stats`)).data.data
+};

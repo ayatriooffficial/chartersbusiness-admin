@@ -232,11 +232,13 @@ app.use("/api/internal/admin/internships", internshipPostingRoutes);
 // User-facing and general routes
 const applicationRoutes = require('./routes/application.routes.js');
 const counselingRoutes = require('./routes/counseling.routes.js');
+const contactEnquiryRoutes = require('./routes/contactEnquiry.routes.js');
 const jobApplicationRoutes = require('./routes/jobApplication.routes.js');
 const meetingRoutes = require('./routes/meeting.routes.js');
 
 app.use('/api/applications', applicationRoutes);
 app.use('/api/counseling', counselingRoutes);
+app.use('/api/contact-enquiries', contactEnquiryRoutes);
 app.use('/api/job-applications', jobApplicationRoutes);
 app.use('/api/meetings', meetingRoutes);
 
