@@ -1,13 +1,25 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const { rateLimit } = require('express-rate-limit');
 const ApiError = require('../utils/ApiError.js');
 const contactEnquiryController = require('../controllers/contactEnquiry.controller.js');
 const { protect, requireAdmin } = require('../middleware/auth.js');
 
 const router = express.Router();
 
+const contactEnquiryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many enquiries from this connection. Please try again later or email admission@chartersunion.com.',
+  },
+});
+
 // Public route - Submit contact enquiry
-router.post('/', contactEnquiryController.submitContactEnquiry);
+router.post('/', contactEnquiryLimiter, contactEnquiryController.submitContactEnquiry);
 
 const validateId = (req, res, next) => {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) {

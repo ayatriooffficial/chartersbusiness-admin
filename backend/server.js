@@ -46,6 +46,8 @@ const aiInterviewRoutes = loadRouteModule('aiInterview', './routes/aiInterview')
 
 const app = express();
 const DEFAULT_ALLOWED_ORIGINS = [
+  'https://chartersunion.com',
+  'https://www.chartersunion.com',
   'https://charters-business-admin.vercel.app',
   'https://charters-business.vercel.app',
   'http://localhost:3001',
@@ -55,9 +57,6 @@ const DEFAULT_ALLOWED_ORIGINS = [
 ];
 const DEFAULT_ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/charters-business-admin-[a-z0-9-]+\.vercel\.app$/i,
-  /^https:\/\/charters-business-[a-z0-9-]+\.vercel\.app$/i,
-  /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/,
-  /^http:\/\/10\.\d+\.\d+\.\d+(:\d+)?$/,
 ];
 
 const parseAllowedOrigins = (value) => String(value || '')
@@ -202,15 +201,16 @@ app.use(
         return callback(null, true);
       }
 
-      return callback(new Error('Not allowed by CORS'));
+      return callback(null, false);
     },
     credentials: true,
   })
 );
 
 // Body Parser Middleware
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use('/api/contact-enquiries', express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // Routes
 const { exchangeCode } = require('./controllers/authController');

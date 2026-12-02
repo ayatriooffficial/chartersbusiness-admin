@@ -143,7 +143,58 @@ const sendScheduledMeetingConfirmation = async ({
   }
 };
 
+const htmlEntities = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+const escapeHtml = (value) => String(value || "-").replace(/[&<>"']/g, (char) => htmlEntities[char]);
+
+const sendContactEnquiryNotification = async ({
+  fullName,
+  email,
+  phone,
+  enquiryType,
+  course,
+  companyName,
+  message,
+} = {}) => {
+  if (!process.env.GOOGLE_EMAIL || !process.env.GOOGLE_APP_PASSWORD) {
+    console.warn("Contact enquiry email not configured");
+    return { success: false, message: "Email not configured" };
+  }
+
+  try {
+    const subjectType = enquiryType.replace(/[\r\n]/g, "");
+    const subjectName = fullName.replace(/[\r\n]/g, "");
+    await transporter.sendMail({
+      from: "\"Charters Business\" <" + senderEmail + ">",
+      to: process.env.ADMIN_EMAIL || "admission@chartersunion.com",
+      replyTo: email,
+      subject: "New contact enquiry: " + subjectType + " — " + subjectName,
+      html: [
+        "<p><strong>Full name:</strong> " + escapeHtml(fullName) + "</p>",
+        "<p><strong>Email:</strong> " + escapeHtml(email) + "</p>",
+        "<p><strong>Phone:</strong> " + escapeHtml(phone) + "</p>",
+        "<p><strong>Enquiry type:</strong> " + escapeHtml(enquiryType) + "</p>",
+        "<p><strong>Course:</strong> " + escapeHtml(course) + "</p>",
+        "<p><strong>Company name:</strong> " + escapeHtml(companyName) + "</p>",
+        "<p><strong>Message:</strong> " + escapeHtml(message) + "</p>",
+      ].join("\n"),
+    });
+
+    return { success: true };
+  } catch {
+    console.error("Failed to send contact enquiry notification");
+    return { success: false };
+  }
+};
+
 module.exports = {
   sendInstantMeetingNotification,
   sendScheduledMeetingConfirmation,
+  sendContactEnquiryNotification,
 };

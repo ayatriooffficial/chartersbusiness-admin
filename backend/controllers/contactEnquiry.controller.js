@@ -2,6 +2,7 @@ const ContactEnquiry = require('../models/ContactEnquiry.model.js');
 const asyncHandler = require('../utils/asyncHandler.js');
 const ApiResponse = require('../utils/ApiResponse.js');
 const ApiError = require('../utils/ApiError.js');
+const { sendContactEnquiryNotification } = require('../services/email.service.js');
 
 const statuses = ContactEnquiry.schema.path('status').enumValues;
 const enquiryTypes = ContactEnquiry.schema.path('enquiryType').enumValues;
@@ -12,6 +13,12 @@ const courses = [
 ];
 
 exports.submitContactEnquiry = asyncHandler(async (req, res) => {
+  if (typeof req.body?.website === 'string' && req.body.website.trim()) {
+    return res.status(201).json(new ApiResponse(
+      201, { id: null, status: 'new' }, 'Contact enquiry submitted successfully'
+    ));
+  }
+
   const {
     fullName, email, phone, enquiryType, course, companyName, message,
   } = req.body || {};
@@ -46,6 +53,16 @@ exports.submitContactEnquiry = asyncHandler(async (req, res) => {
     throw new ApiError(400, Object.values(validationError.errors)[0].message);
   }
   await enquiry.save();
+
+  sendContactEnquiryNotification({
+    fullName: enquiry.fullName,
+    email: enquiry.email,
+    phone: enquiry.phone,
+    enquiryType: enquiry.enquiryType,
+    course: enquiry.course,
+    companyName: enquiry.companyName,
+    message: enquiry.message,
+  }).catch(() => {});
 
   res.status(201).json(new ApiResponse(
     201, { id: enquiry._id, status: enquiry.status }, 'Contact enquiry submitted successfully'
