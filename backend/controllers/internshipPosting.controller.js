@@ -16,6 +16,18 @@ const getActorRole = (req) =>
     req.internalActor?.role ||
     null;
 
+const normalizeApplicationDeadline = (value) => {
+    if (value === undefined || value === null || value === "") return null;
+
+    const date = typeof value === "string" ? new Date(value) : null;
+    const calendarDay = typeof value === "string" && value.match(/^(\d{4}-\d{2}-\d{2})(?:T|$)/)?.[1];
+    if (!date || Number.isNaN(date.getTime()) ||
+        (calendarDay && new Date(calendarDay).toISOString().slice(0, 10) !== calendarDay)) {
+        throw new ApiError(400, "Application deadline must be a valid date");
+    }
+    return date;
+};
+
 // Create internship posting
 const createInternshipPosting = asyncHandler(async (req, res) => {
     const {
@@ -27,6 +39,7 @@ const createInternshipPosting = asyncHandler(async (req, res) => {
         stipend,
         duration,
         description,
+        applicationDeadline,
     } = req.body;
 
     if (
@@ -50,6 +63,7 @@ const createInternshipPosting = asyncHandler(async (req, res) => {
         stipend: stipend.trim(),
         duration: duration.trim(),
         description,
+        applicationDeadline: normalizeApplicationDeadline(applicationDeadline),
         createdBy: getActorId(req),
     });
 
@@ -157,6 +171,10 @@ const updateInternshipPosting = asyncHandler(async (req, res) => {
             updates[field] = req.body[field];
         }
     });
+
+    if (req.body.applicationDeadline !== undefined) {
+        updates.applicationDeadline = normalizeApplicationDeadline(req.body.applicationDeadline);
+    }
 
     const updatedInternshipPosting = await InternshipPosting.findByIdAndUpdate(
         req.params.id,

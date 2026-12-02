@@ -6,6 +6,7 @@ import Button from '../../components/Common/Button';
 import { recruitmentAdminService } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { formatApplicationDeadline } from '../../utils/applicationDeadline';
 import {
   RiAddLine,
   RiDeleteBinLine,
@@ -87,7 +88,7 @@ export default function AdminInternshipsPage() {
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--surface-tint)' }}>
-                  {['Title', 'Location', 'Applications', 'Status', 'Actions'].map((head) => (
+                  {['Title', 'Location', 'Deadline', 'Applications', 'Status', 'Actions'].map((head) => (
                     <th
                       key={head}
                       style={{
@@ -112,6 +113,9 @@ export default function AdminInternshipsPage() {
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{internship.company || '-'}</div>
                     </td>
                     <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>{internship.location || '-'}</td>
+                    <td style={{ padding: '14px 16px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                      {formatApplicationDeadline(internship.applicationDeadline)}
+                    </td>
                     <td style={{ padding: '14px 16px', color: 'var(--text-secondary)' }}>
                       {internship.applicationsCount ?? internship.applications?.length ?? 0}
                     </td>

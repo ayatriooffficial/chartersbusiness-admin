@@ -49,6 +49,7 @@ const jobPostingSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Job description is required'],
         },
+        applicationDeadline: { type: Date, default: null },
         isActive: {
             type: Boolean,
             default: true,

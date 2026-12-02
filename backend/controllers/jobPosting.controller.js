@@ -16,6 +16,18 @@ const getActorRole = (req) =>
     req.internalActor?.role ||
     null;
 
+const normalizeApplicationDeadline = (value) => {
+    if (value === undefined || value === null || value === '') return null;
+
+    const date = typeof value === 'string' ? new Date(value) : null;
+    const calendarDay = typeof value === 'string' && value.match(/^(\d{4}-\d{2}-\d{2})(?:T|$)/)?.[1];
+    if (!date || Number.isNaN(date.getTime()) ||
+        (calendarDay && new Date(calendarDay).toISOString().slice(0, 10) !== calendarDay)) {
+        throw new ApiError(400, 'Application deadline must be a valid date');
+    }
+    return date;
+};
+
 // Create job posting (Admin/Recruiter only)
 const createJobPosting = asyncHandler(async (req, res) => {
     const {
@@ -27,6 +39,7 @@ const createJobPosting = asyncHandler(async (req, res) => {
         salary,
         experience,
         description,
+        applicationDeadline,
     } = req.body;
 
     if (!title || !location || !jobType || !category || !salary || !experience || !description) {
@@ -42,6 +55,7 @@ const createJobPosting = asyncHandler(async (req, res) => {
         salary: salary.trim(),
         experience: experience.trim(),
         description,
+        applicationDeadline: normalizeApplicationDeadline(applicationDeadline),
         createdBy: getActorId(req),
     });
 
@@ -144,6 +158,10 @@ const updateJobPosting = asyncHandler(async (req, res) => {
             updates[field] = req.body[field];
         }
     });
+
+    if (req.body.applicationDeadline !== undefined) {
+        updates.applicationDeadline = normalizeApplicationDeadline(req.body.applicationDeadline);
+    }
 
     const updatedJobPosting = await JobPosting.findByIdAndUpdate(
         req.params.id,

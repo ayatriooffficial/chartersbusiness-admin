@@ -49,6 +49,7 @@ const internshipPostingSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Internship description is required'],
         },
+        applicationDeadline: { type: Date, default: null },
         isActive: {
             type: Boolean,
             default: true,

@@ -6,6 +6,7 @@ import Button from '../../components/Common/Button';
 import InputField from '../../components/Common/InputField';
 import { recruitmentAdminService } from '../../services/api';
 import toast from 'react-hot-toast';
+import { applicationDeadlineInputValue } from '../../utils/applicationDeadline';
 
 const INITIAL_FORM = {
   title: '',
@@ -16,6 +17,7 @@ const INITIAL_FORM = {
   stipend: '',
   duration: '',
   description: '',
+  applicationDeadline: '',
   isActive: true
 };
 
@@ -48,6 +50,7 @@ export default function AdminInternshipFormPage({ mode = 'create' }) {
           stipend: posting.stipend || '',
           duration: posting.duration || '',
           description: posting.description || '',
+          applicationDeadline: applicationDeadlineInputValue(posting.applicationDeadline),
           isActive: posting.isActive ?? true
         });
       } catch (err) {
@@ -78,11 +81,12 @@ export default function AdminInternshipFormPage({ mode = 'create' }) {
     try {
       setSubmitting(true);
 
+      const payload = { ...formData, applicationDeadline: formData.applicationDeadline || null };
       if (isEdit && id) {
-        await recruitmentAdminService.updateInternshipPosting(id, formData);
+        await recruitmentAdminService.updateInternshipPosting(id, payload);
         toast.success('Internship posting updated');
       } else {
-        await recruitmentAdminService.createInternshipPosting(formData);
+        await recruitmentAdminService.createInternshipPosting(payload);
         toast.success('Internship posting created');
       }
 
@@ -145,6 +149,14 @@ export default function AdminInternshipFormPage({ mode = 'create' }) {
               <InputField label="Stipend" value={formData.stipend} onChange={handleTextChange('stipend')} required />
               <InputField label="Duration" value={formData.duration} onChange={handleTextChange('duration')} required />
             </div>
+
+            <InputField
+              type="date"
+              label="Application Deadline"
+              value={formData.applicationDeadline}
+              onChange={handleTextChange('applicationDeadline')}
+              hint="Sets the Google Jobs validThrough date. Leave blank if there is no deadline."
+            />
 
             {isEdit && (
               <div
