@@ -55,9 +55,6 @@ const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
 ];
-const DEFAULT_ALLOWED_ORIGIN_PATTERNS = [
-  /^https:\/\/charters-business-admin-[a-z0-9-]+\.vercel\.app$/i,
-];
 
 const parseAllowedOrigins = (value) => String(value || '')
   .split(',')
@@ -83,8 +80,7 @@ const configuredOrigins = parseAllowedOrigins(process.env.FRONTEND_URL);
 const allowedOrigins = Array.from(
   new Set([...DEFAULT_ALLOWED_ORIGINS, ...configuredOrigins])
 );
-const configuredOriginPatterns = parseAllowedOriginRegexes(process.env.FRONTEND_URL_REGEX);
-const allowedOriginPatterns = [...DEFAULT_ALLOWED_ORIGIN_PATTERNS, ...configuredOriginPatterns];
+const allowedOriginPatterns = parseAllowedOriginRegexes(process.env.FRONTEND_URL_REGEX);
 
 const isAllowedOrigin = (origin) => {
   if (allowedOrigins.includes(origin)) {
