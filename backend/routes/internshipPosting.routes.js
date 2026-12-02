@@ -4,8 +4,18 @@ const { requireInternalService, verifyRequiredActingToken } = require('../middle
 
 const router = express.Router();
 
-// Public routes
+// Public listing
 router.get("/", internshipPostingController.getAllInternshipPostings);
+
+// Protected listing
+router.get(
+  ["/my-postings", "/my/postings"],
+  requireInternalService,
+  verifyRequiredActingToken,
+  internshipPostingController.getMyInternshipPostings
+);
+
+// Public detail
 router.get("/:id", internshipPostingController.getInternshipPostingById);
 
 // Protected routes - Admin/Recruiter only
@@ -14,13 +24,6 @@ router.post(
   requireInternalService,
   verifyRequiredActingToken,
   internshipPostingController.createInternshipPosting
-);
-
-router.get(
-  ["/my-postings", "/my/postings"],
-  requireInternalService,
-  verifyRequiredActingToken,
-  internshipPostingController.getMyInternshipPostings
 );
 
 router.put(

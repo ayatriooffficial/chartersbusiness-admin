@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const asyncHandler = require('../utils/asyncHandler');
 const ApiResponse = require('../utils/ApiResponse');
 const ApiError = require('../utils/ApiError');
+const { parsePagination } = require('../utils/pagination');
+const { sanitizeDescription } = require('../utils/sanitizeDescription');
 
 const getActorId = (req) =>
     req.user?.chartersUserId ||
@@ -54,7 +56,7 @@ const createJobPosting = asyncHandler(async (req, res) => {
         category: category.trim(),
         salary: salary.trim(),
         experience: experience.trim(),
-        description,
+        description: sanitizeDescription(description),
         applicationDeadline: normalizeApplicationDeadline(applicationDeadline),
         createdBy: getActorId(req),
     });
@@ -71,11 +73,10 @@ const getAllJobPostings = asyncHandler(async (req, res) => {
         category,
         jobType,
         search,
-        page = 1,
-        limit = 10,
         sortBy = 'createdAt',
         order = 'desc'
     } = req.query;
+    const { page, limit, skip } = parsePagination(req.query);
 
     const query = { isActive: true };
 
@@ -94,20 +95,23 @@ const getAllJobPostings = asyncHandler(async (req, res) => {
         JobPosting.find(query)
             .populate('createdBy', 'name email')
             .sort(sortOptions)
-            .limit(parseInt(limit))
-            .skip((parseInt(page) - 1) * parseInt(limit))
+            .limit(limit)
+            .skip(skip)
             .lean(),
         JobPosting.countDocuments(query)
     ]);
 
     res.status(200).json(
         new ApiResponse(200, {
-            jobs: jobPostings,
+            jobs: jobPostings.map((item) => ({
+                ...item,
+                description: sanitizeDescription(item.description),
+            })),
             pagination: {
                 total: count,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(count / limit),
-                limit: parseInt(limit),
+                limit,
             }
         }, 'Job postings retrieved successfully')
     );
@@ -127,8 +131,11 @@ const getJobPostingById = asyncHandler(async (req, res) => {
         { $inc: { views: 1 } }
     ).exec();
 
+    const posting = jobPosting.toJSON();
+    posting.description = sanitizeDescription(posting.description);
+
     res.status(200).json(
-        new ApiResponse(200, jobPosting, 'Job posting retrieved successfully')
+        new ApiResponse(200, posting, 'Job posting retrieved successfully')
     );
 });
 
@@ -158,6 +165,10 @@ const updateJobPosting = asyncHandler(async (req, res) => {
             updates[field] = req.body[field];
         }
     });
+
+    if (updates.description !== undefined) {
+        updates.description = sanitizeDescription(updates.description);
+    }
 
     if (req.body.applicationDeadline !== undefined) {
         updates.applicationDeadline = normalizeApplicationDeadline(req.body.applicationDeadline);
@@ -198,7 +209,7 @@ const deleteJobPosting = asyncHandler(async (req, res) => {
 
 // My jobs
 const getMyJobPostings = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10 } = req.query;
+    const { page, limit, skip } = parsePagination(req.query);
     const actorId = getActorId(req);
 
     const query = mongoose.Types.ObjectId.isValid(actorId)
@@ -208,19 +219,23 @@ const getMyJobPostings = asyncHandler(async (req, res) => {
     const [jobPostings, count] = await Promise.all([
         JobPosting.find(query)
             .sort({ createdAt: -1 })
-            .limit(parseInt(limit))
-            .skip((parseInt(page) - 1) * parseInt(limit))
+            .limit(limit)
+            .skip(skip)
             .lean(),
         JobPosting.countDocuments(query)
     ]);
 
     res.status(200).json(
         new ApiResponse(200, {
-            jobPostings,
+            jobPostings: jobPostings.map((item) => ({
+                ...item,
+                description: sanitizeDescription(item.description),
+            })),
             pagination: {
                 total: count,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(count / limit),
+                limit,
             }
         }, 'Your jobs retrieved')
     );
@@ -249,7 +264,8 @@ const getJobStats = asyncHandler(async (req, res) => {
 
 // Applications for a specific job posting
 const getApplicationsForJobPosting = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10, status } = req.query;
+    const { limit, skip } = parsePagination(req.query);
+    const { status } = req.query;
     const { id } = req.params;
 
     if (!id) {
@@ -266,8 +282,8 @@ const getApplicationsForJobPosting = asyncHandler(async (req, res) => {
             .populate('user', 'name email')
             .populate('jobPosting', 'title company')
             .sort({ createdAt: -1 })
-            .limit(parseInt(limit))
-            .skip((parseInt(page) - 1) * parseInt(limit))
+            .limit(limit)
+            .skip(skip)
             .lean(),
         JobApplication.countDocuments(query),
     ]);

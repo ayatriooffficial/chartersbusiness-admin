@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const asyncHandler = require("../utils/asyncHandler");
 const ApiResponse = require("../utils/ApiResponse");
 const ApiError = require("../utils/ApiError");
+const { parsePagination } = require("../utils/pagination");
+const { sanitizeDescription } = require("../utils/sanitizeDescription");
 
 const getActorId = (req) =>
     req.user?.chartersUserId ||
@@ -62,7 +64,7 @@ const createInternshipPosting = asyncHandler(async (req, res) => {
         category: category.trim(),
         stipend: stipend.trim(),
         duration: duration.trim(),
-        description,
+        description: sanitizeDescription(description),
         applicationDeadline: normalizeApplicationDeadline(applicationDeadline),
         createdBy: getActorId(req),
     });
@@ -79,11 +81,10 @@ const getAllInternshipPostings = asyncHandler(async (req, res) => {
         category,
         internshipType,
         search,
-        page = 1,
-        limit = 10,
         sortBy = "createdAt",
         order = "desc",
     } = req.query;
+    const { page, limit, skip } = parsePagination(req.query);
 
     const query = { isActive: true };
 
@@ -99,20 +100,23 @@ const getAllInternshipPostings = asyncHandler(async (req, res) => {
         InternshipPosting.find(query)
             .populate("createdBy", "name email")
             .sort(sortOptions)
-            .limit(parseInt(limit))
-            .skip((parseInt(page) - 1) * parseInt(limit))
+            .limit(limit)
+            .skip(skip)
             .lean(),
         InternshipPosting.countDocuments(query),
     ]);
 
     res.status(200).json(
         new ApiResponse(200, {
-            internships :internshipPostings,
+            internships: internshipPostings.map((item) => ({
+                ...item,
+                description: sanitizeDescription(item.description),
+            })),
             pagination: {
                 total: count,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(count / limit),
-                limit: parseInt(limit),
+                limit,
             },
         }, "Internship postings retrieved successfully")
     );
@@ -133,8 +137,11 @@ const getInternshipPostingById = asyncHandler(async (req, res) => {
         { new: false }
     ).exec();
 
+    const posting = internshipPosting.toJSON();
+    posting.description = sanitizeDescription(posting.description);
+
     res.status(200).json(
-        new ApiResponse(200, internshipPosting, "Internship posting retrieved successfully")
+        new ApiResponse(200, posting, "Internship posting retrieved successfully")
     );
 });
 
@@ -171,6 +178,10 @@ const updateInternshipPosting = asyncHandler(async (req, res) => {
             updates[field] = req.body[field];
         }
     });
+
+    if (updates.description !== undefined) {
+        updates.description = sanitizeDescription(updates.description);
+    }
 
     if (req.body.applicationDeadline !== undefined) {
         updates.applicationDeadline = normalizeApplicationDeadline(req.body.applicationDeadline);
@@ -211,7 +222,7 @@ const deleteInternshipPosting = asyncHandler(async (req, res) => {
 
 // My postings
 const getMyInternshipPostings = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10 } = req.query;
+    const { page, limit, skip } = parsePagination(req.query);
     const actorId = getActorId(req);
 
     const query = mongoose.Types.ObjectId.isValid(actorId)
@@ -221,19 +232,23 @@ const getMyInternshipPostings = asyncHandler(async (req, res) => {
     const [internshipPostings, count] = await Promise.all([
         InternshipPosting.find(query)
             .sort({ createdAt: -1 })
-            .limit(parseInt(limit))
-            .skip((parseInt(page) - 1) * parseInt(limit))
+            .limit(limit)
+            .skip(skip)
             .lean(),
         InternshipPosting.countDocuments(query),
     ]);
 
     res.status(200).json(
         new ApiResponse(200, {
-            internshipPostings,
+            internshipPostings: internshipPostings.map((item) => ({
+                ...item,
+                description: sanitizeDescription(item.description),
+            })),
             pagination: {
                 total: count,
-                page: parseInt(page),
+                page,
                 pages: Math.ceil(count / limit),
+                limit,
             },
         }, "Your internships retrieved")
     );
@@ -267,7 +282,8 @@ const getInternshipStats = asyncHandler(async (req, res) => {
 
 // Applications
 const getAllApplicationsForInternship = asyncHandler(async (req, res) => {
-    const { page = 1, limit = 10, status } = req.query;
+    const { limit, skip } = parsePagination(req.query);
+    const { status } = req.query;
     const { id } = req.params;
 
     if (!id) {
@@ -284,8 +300,8 @@ const getAllApplicationsForInternship = asyncHandler(async (req, res) => {
             .populate("user", "name email")
             .populate("internshipPosting", "title company")
             .sort({ createdAt: -1 })
-            .limit(parseInt(limit))
-            .skip((parseInt(page) - 1) * parseInt(limit))
+            .limit(limit)
+            .skip(skip)
             .lean(),
         JobApplication.countDocuments(query),
     ]);
